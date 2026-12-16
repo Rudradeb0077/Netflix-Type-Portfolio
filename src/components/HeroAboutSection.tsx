@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Film, Palette, Play, Sparkles } from 'lucide-react';
 import { Button, Card, Chip, Chips, MenuItem, SplitButton } from 'material/react';
 import { PORTFOLIO_ITEMS, PROFILE, type PortfolioItem } from '../data/portfolio';
@@ -52,6 +52,7 @@ const PROOF_THUMBS = [
 ];
 
 function handleCardPointerMove(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType === 'touch') return;
   const target = event.currentTarget;
   const rect = target.getBoundingClientRect();
   const x = event.clientX - rect.left;
@@ -74,6 +75,18 @@ export function HeroAboutSection({
   onSelectPortfolioFilter,
   onOpenPortfolioItem,
 }: HeroAboutSectionProps) {
+  const [isMdUp, setIsMdUp] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsMdUp(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const blurWordClass = revealReady
     ? 'studio-blur-word studio-blur-word--active'
     : 'studio-blur-word';
@@ -353,10 +366,10 @@ export function HeroAboutSection({
           <div className="relative mx-auto flex max-w-[880px] flex-col items-center justify-end pt-6 sm:pt-12 lg:pt-16">
             {/* Soft Ambient Halo Behind Portrait */}
             <div
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl sm:h-[420px] sm:w-[420px]"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-75 sm:h-[460px] sm:w-[460px]"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(229,9,20,0.28) 0%, rgba(131,16,16,0.22) 48%, transparent 74%)',
+                  'radial-gradient(circle, rgba(229,9,20,0.22) 0%, rgba(131,16,16,0.16) 42%, transparent 72%)',
               }}
               aria-hidden="true"
             />
@@ -392,6 +405,7 @@ export function HeroAboutSection({
                 src={PROFILE.portraitUrl}
                 alt={`${PROFILE.name} — Graphic Designer & Video Editor`}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="studio-hero-portrait-mask h-full w-full object-cover object-top"
               />
               {/* Bottom atmospheric dissolve into page canvas */}
@@ -553,46 +567,48 @@ export function HeroAboutSection({
               </div>
             </div>
 
-            {/* 5. Lower-Right Curved Reel Frame Card */}
-            <div
-              style={heroDelay(440)}
-              className="studio-hero-enter absolute bottom-[8%] right-[1%] z-20 hidden hover:z-40 focus-within:z-40 md:block lg:bottom-[10%] lg:right-[3%]"
-            >
-              <div className="studio-float-b">
-                <button
-                  type="button"
-                  data-glow="teal"
-                  onPointerMove={handleCardPointerMove}
-                  onClick={() => onOpenPortfolioItem(ORBIT_VIDEO_RIGHT)}
-                  aria-label={`Play ${ORBIT_VIDEO_RIGHT.title}`}
-                  style={
-                    {
-                      '--card-rest-transform': 'perspective(950px) rotateY(-20deg) rotateZ(3.5deg)',
-                      '--card-hover-transform':
-                        'perspective(950px) rotateY(-5deg) rotateZ(1deg) translateY(-5px) scale(1.06)',
-                    } as StudioStyle
-                  }
-                  className="studio-orbit-media-card studio-hero-glow-card group relative block h-[118px] w-[174px] rounded-[22px]"
-                >
-                  <video
-                    src={`${ORBIT_VIDEO_RIGHT.mediaUrl}#t=0.5`}
-                    muted
-                    playsInline
-                    autoPlay
-                    loop
-                    preload="metadata"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <span className="absolute right-3 top-3 flex h-7.5 w-7.5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-[var(--mtrl-sys-color-tertiary)] group-hover:text-[var(--mtrl-sys-color-on-tertiary)]">
-                    <Play className="ml-0.5 h-3 w-3 fill-current" />
-                  </span>
-                  <span className="studio-mono absolute bottom-3 left-3.5 text-[10.5px] font-medium text-white/95">
-                    Showreel · {ORBIT_VIDEO_RIGHT.duration}
-                  </span>
-                </button>
+            {/* 5. Lower-Right Curved Reel Frame Card (Desktop & Tablet only so mobile doesn't decode background video) */}
+            {isMdUp && (
+              <div
+                style={heroDelay(440)}
+                className="studio-hero-enter absolute bottom-[8%] right-[1%] z-20 hidden hover:z-40 focus-within:z-40 md:block lg:bottom-[10%] lg:right-[3%]"
+              >
+                <div className="studio-float-b">
+                  <button
+                    type="button"
+                    data-glow="teal"
+                    onPointerMove={handleCardPointerMove}
+                    onClick={() => onOpenPortfolioItem(ORBIT_VIDEO_RIGHT)}
+                    aria-label={`Play ${ORBIT_VIDEO_RIGHT.title}`}
+                    style={
+                      {
+                        '--card-rest-transform': 'perspective(950px) rotateY(-20deg) rotateZ(3.5deg)',
+                        '--card-hover-transform':
+                          'perspective(950px) rotateY(-5deg) rotateZ(1deg) translateY(-5px) scale(1.06)',
+                      } as StudioStyle
+                    }
+                    className="studio-orbit-media-card studio-hero-glow-card group relative block h-[118px] w-[174px] rounded-[22px]"
+                  >
+                    <video
+                      src={`${ORBIT_VIDEO_RIGHT.mediaUrl}#t=0.5`}
+                      muted
+                      playsInline
+                      autoPlay
+                      loop
+                      preload="metadata"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <span className="absolute right-3 top-3 flex h-7.5 w-7.5 items-center justify-center rounded-full bg-black/75 text-white transition-transform duration-300 group-hover:scale-110 group-hover:bg-[var(--mtrl-sys-color-tertiary)] group-hover:text-[var(--mtrl-sys-color-on-tertiary)]">
+                      <Play className="ml-0.5 h-3 w-3 fill-current" />
+                    </span>
+                    <span className="studio-mono absolute bottom-3 left-3.5 text-[10.5px] font-medium text-white/95">
+                      Showreel · {ORBIT_VIDEO_RIGHT.duration}
+                    </span>
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Bottom-Left Editorial Proof Anchor (md+) */}

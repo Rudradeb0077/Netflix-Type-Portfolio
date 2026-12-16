@@ -234,7 +234,7 @@ body {
   min-height: 100vh;
   background-color: var(--mtrl-sys-color-background);
   background-image: var(--studio-rim-glow);
-  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--mtrl-sys-color-on-background);
   font-family: var(--mtrl-ref-typeface-plain);
   -webkit-font-smoothing: antialiased;
@@ -245,15 +245,13 @@ body {
 .studio-glass {
   background: var(--studio-glass-bg);
   border-color: var(--studio-glass-border);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .studio-glass-panel {
   background: var(--studio-card-glass-bg);
   border: 1px solid var(--studio-rim-border);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
   box-shadow: var(--studio-rim-shadow);
 }
 
@@ -271,8 +269,8 @@ body {
   position: relative;
   background: var(--studio-dock-bg);
   border: 1px solid transparent;
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
   box-shadow: var(--studio-dock-shadow);
   transition: box-shadow 220ms ease, transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
@@ -345,13 +343,16 @@ m-card.studio-gallery-card {
   --mtrl-sys-color-surface-container-highest: transparent;
 }
 
+.studio-gallery-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
 m-card.studio-hero-card::part(card),
 m-card.studio-tonal-card::part(card),
 m-card.studio-gallery-card::part(card) {
   background: var(--studio-card-glass-bg);
   border: 1px solid var(--studio-rim-border);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
   box-shadow: var(--studio-rim-shadow);
   transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
 }
@@ -359,8 +360,6 @@ m-card.studio-gallery-card::part(card) {
 m-card.studio-tonal-card-high::part(card) {
   background: var(--studio-card-glass-high-bg);
   border: 1px solid var(--studio-rim-border);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
   box-shadow: var(--studio-rim-shadow);
   transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
 }
@@ -551,20 +550,18 @@ m-carousel.studio-clients-carousel {
 @keyframes studioHeroRiseIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(0.96);
-    filter: blur(6px);
+    transform: translate3d(0, 20px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
   }
 }
 
 @keyframes studioHeroSoftFade {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.975);
+    transform: translate3d(0, 14px, 0) scale(0.98);
   }
   100% {
     opacity: 1;
@@ -575,12 +572,12 @@ m-carousel.studio-clients-carousel {
 @keyframes studioBlurRevealWord {
   0% {
     opacity: 0;
-    filter: blur(18px);
-    transform: translate3d(0, 20px, 0) scale(0.96);
+    filter: blur(14px);
+    transform: translate3d(0, 18px, 0) scale(0.97);
   }
-  60% {
-    opacity: 0.92;
-    filter: blur(2.5px);
+  65% {
+    opacity: 0.94;
+    filter: blur(2px);
   }
   100% {
     opacity: 1;
@@ -592,13 +589,13 @@ m-carousel.studio-clients-carousel {
 .studio-blur-word {
   display: inline-block;
   opacity: 0;
-  filter: blur(18px);
-  transform: translate3d(0, 20px, 0) scale(0.96);
-  will-change: transform, opacity, filter;
+  filter: blur(14px);
+  transform: translate3d(0, 18px, 0) scale(0.97);
+  will-change: transform, opacity;
 }
 
 .studio-blur-word--active {
-  animation: studioBlurRevealWord 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--blur-delay, 0ms) both;
+  animation: studioBlurRevealWord 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--blur-delay, 0ms) both;
 }
 
 @keyframes studioConnectorDraw {
@@ -706,8 +703,6 @@ m-carousel.studio-clients-carousel {
   padding: 24px 26px;
   background: var(--studio-card-glass-high-bg);
   border: 1px solid var(--studio-rim-border);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow: var(--studio-rim-shadow);
   transform: var(--card-rest-transform, none);
   transition:
@@ -729,17 +724,13 @@ m-carousel.studio-clients-carousel {
   gap: 12px;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(242, 239, 239, 0.72) 100%
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(242, 239, 239, 0.9) 100%
   );
   border: 1px solid rgba(86, 77, 77, 0.25);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
   box-shadow:
-    0 18px 38px -14px rgba(0, 0, 0, 0.2),
-    0 0 24px -6px rgba(229, 9, 20, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 0 -1px 0 rgba(131, 16, 16, 0.12);
+    0 12px 28px -12px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
   transform: var(--card-rest-transform, none);
   transition:
     transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -891,28 +882,88 @@ m-card.studio-hero-bento-card:hover::part(card) {
   background-image: var(--studio-rim-glow);
   opacity: 1;
   transition:
-    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .studio-page-loader--exiting {
   opacity: 0;
-  transform: scale(1.025);
-  filter: blur(6px);
+  transform: scale(1.02);
 }
 
 .studio-loader-halo {
   background: var(--studio-card-glass-high-bg);
   border: 1px solid var(--studio-rim-border);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
   box-shadow: var(--studio-hero-glow-shadow-dual);
 }
 
 m-loading-indicator.studio-loading-indicator {
   --mtrl-sys-color-primary-container: color-mix(in srgb, #e50914 20%, var(--mtrl-sys-color-surface-container-high));
   --mtrl-sys-color-on-primary-container: #e50914;
+}
+
+/* Mobile & Touch Frame-Rate Optimizations */
+@media (max-width: 767px) {
+  .studio-glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .studio-floating-dock {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.72);
+  }
+
+  m-card.studio-hero-card::part(card),
+  m-card.studio-tonal-card::part(card),
+  m-card.studio-gallery-card::part(card),
+  m-card.studio-tonal-card-high::part(card),
+  .studio-glass-panel {
+    box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.65);
+    transition: none;
+  }
+
+  .studio-float-a,
+  .studio-float-b,
+  .studio-float-c,
+  .studio-stamp-spin {
+    animation: none !important;
+  }
+
+  @keyframes studioBlurRevealWord {
+    0% {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translate3d(0, 12px, 0);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .studio-blur-word {
+    filter: blur(6px);
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .studio-blur-word--active {
+    animation-duration: 540ms;
+  }
+}
+
+@media (hover: none) {
+  .studio-card-hover:hover {
+    transform: none;
+  }
+
+  .studio-hero-glow-card::before,
+  .studio-hero-glow-card::after,
+  .studio-bento-spotlight {
+    display: none;
+  }
 }
 
 /* Reduced motion support */

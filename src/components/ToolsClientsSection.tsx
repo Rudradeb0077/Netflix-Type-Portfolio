@@ -70,8 +70,9 @@ function ClientBrandCard({ client }: { client: ClientItem }) {
                 alt={`${client.name} logo`}
                 referrerPolicy="no-referrer"
                 loading="lazy"
+                decoding="async"
                 onError={() => setImgFailed(true)}
-                className="relative z-10 h-24 w-full max-w-[236px] object-contain transition-transform duration-300 group-hover:scale-[1.06]"
+                className="relative z-10 h-24 w-full max-w-[236px] object-contain transition-transform duration-300 md:group-hover:scale-[1.06]"
               />
             ) : (
               <span className="studio-display relative z-10 text-2xl font-bold tracking-tight text-[#e50914]">

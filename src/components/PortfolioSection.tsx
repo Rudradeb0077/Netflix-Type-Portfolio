@@ -5,7 +5,6 @@ import {
   ButtonGroup,
   ButtonGroupItem,
   Card,
-  LoadingIndicator,
   Search,
 } from 'material/react';
 import { PORTFOLIO_ITEMS, type PortfolioCategory, type PortfolioItem } from '../data/portfolio';
@@ -47,7 +46,7 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
   const isNativeVideo = isNativeVideoUrl(item.thumbnailUrl);
 
   return (
-    <div className="mb-5 break-inside-avoid">
+    <div className="studio-gallery-tile mb-5 break-inside-avoid">
       <Card
         variant="filled"
         clickable
@@ -70,10 +69,13 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
             <div
               className={`relative w-full overflow-hidden bg-black ${aspectClass(item.aspectRatio)}`}
             >
-              {/* Expressive M3 LoadingIndicator while artwork or video frame loads */}
+              {/* Lightweight static surface placeholder while lazy image enters viewport */}
               {!loaded && !errored && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--mtrl-sys-color-surface-container-high)]">
-                  <LoadingIndicator size={40} contained ariaLabel={`Loading ${item.title}`} />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--mtrl-sys-color-surface-container-high)]"
+                >
+                  <span className="h-8 w-8 rounded-full border-2 border-[var(--mtrl-sys-color-outline-variant)]/50 border-t-[var(--mtrl-sys-color-primary)]/70" />
                 </div>
               )}
 
@@ -85,6 +87,7 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
                     playsInline
                     loop
                     preload="metadata"
+                    onLoadedMetadata={() => setLoaded(true)}
                     onLoadedData={() => setLoaded(true)}
                     onError={() => {
                       setErrored(true);
@@ -96,7 +99,7 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
                     onMouseLeave={(e) => {
                       e.currentTarget.pause();
                     }}
-                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+                    className={`h-full w-full object-cover transition-opacity duration-300 md:transition-transform md:duration-500 md:group-hover:scale-[1.03] ${
                       loaded ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -106,12 +109,13 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
                     alt={`${item.title} — ${item.subCategory}`}
                     referrerPolicy="no-referrer"
                     loading="lazy"
+                    decoding="async"
                     onLoad={() => setLoaded(true)}
                     onError={() => {
                       setErrored(true);
                       setLoaded(true);
                     }}
-                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.04] ${
+                    className={`h-full w-full object-cover transition-opacity duration-300 md:transition-transform md:duration-500 md:group-hover:scale-[1.04] ${
                       loaded ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -134,16 +138,16 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
                   </div>
 
                   {item.duration && (
-                    <div className="studio-mono pointer-events-none absolute right-3.5 top-3.5 z-10 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                    <div className="studio-mono pointer-events-none absolute right-3.5 top-3.5 z-10 rounded-full border border-white/15 bg-black/85 px-2.5 py-1 text-[11px] font-medium text-white">
                       {item.duration}
                     </div>
                   )}
 
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-85 transition-opacity duration-200 group-hover:opacity-100"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-90 transition-opacity duration-200 group-hover:opacity-100"
                   >
-                    <div className="flex h-13 w-13 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white shadow-xl backdrop-blur-md transition-transform duration-200 group-hover:scale-110 group-hover:bg-[var(--mtrl-sys-color-primary)]">
+                    <div className="flex h-13 w-13 items-center justify-center rounded-full border border-white/25 bg-black/80 text-white shadow-xl transition-transform duration-200 md:group-hover:scale-110 group-hover:bg-[var(--mtrl-sys-color-primary)]">
                       <Play className="ml-0.5 h-5 w-5 fill-current" />
                     </div>
                   </div>

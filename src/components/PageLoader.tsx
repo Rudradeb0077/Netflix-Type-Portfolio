@@ -92,10 +92,10 @@ export function PageLoader({ onExitStart, onFinish }: PageLoaderProps) {
       {/* Cinema crimson ambient halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:h-[440px] sm:w-[440px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[480px] sm:w-[480px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(229,9,20,0.26) 0%, rgba(131,16,16,0.2) 48%, transparent 72%)',
+            'radial-gradient(circle, rgba(229,9,20,0.24) 0%, rgba(131,16,16,0.16) 44%, transparent 72%)',
         }}
       />
 
