@@ -19,35 +19,35 @@ type StudioStyle = CSSProperties & {
 };
 
 const FEATURED_REEL =
-  PORTFOLIO_ITEMS.find((item) => item.id === 'vid-02') ??
+  PORTFOLIO_ITEMS.find((item) => item.id === 'pf-04') ??
   PORTFOLIO_ITEMS.find((item) => item.category === 'Videos') ??
   PORTFOLIO_ITEMS[0];
 
 const ORBIT_IMAGE_LEFT =
-  PORTFOLIO_ITEMS.find((item) => item.id === 'img-01') ?? PORTFOLIO_ITEMS[0];
+  PORTFOLIO_ITEMS.find((item) => item.id === 'pf-07') ?? PORTFOLIO_ITEMS[0];
 
 const ORBIT_VIDEO_RIGHT =
-  PORTFOLIO_ITEMS.find((item) => item.id === 'vid-01') ?? FEATURED_REEL;
+  PORTFOLIO_ITEMS.find((item) => item.id === 'pf-13') ?? FEATURED_REEL;
 
 const COLOR_GRADE_ITEM =
-  PORTFOLIO_ITEMS.find((item) => item.id === 'vid-06') ?? FEATURED_REEL;
+  PORTFOLIO_ITEMS.find((item) => item.id === 'pf-16') ?? FEATURED_REEL;
 
 const PROOF_THUMBS = [
   {
-    src: '/src/assets/images/brand_darjeeling_coffee_1797319983756.jpg',
-    alt: 'AURA Darjeeling Cold-Brew packaging',
+    src: '/assets/portfolio/7.jpg',
+    alt: 'Kedia Organic A2 Vedic Ghee creative',
   },
   {
-    src: '/src/assets/images/poster_kolkata_design_1797319985555.jpg',
-    alt: 'Contemporary Form & Grid poster',
+    src: '/assets/portfolio/2.png',
+    alt: 'David Beckham editorial poster',
   },
   {
-    src: '/src/assets/images/brand_studio_audio_1797319986112.jpg',
-    alt: 'VOLUTE Studio Headphones visual',
+    src: '/assets/portfolio/18.jpeg',
+    alt: 'Muscle Nectar Whey Protein creative',
   },
   {
-    src: '/src/assets/images/video_motion_campaign_1797319985108.jpg',
-    alt: 'AERO-X Sneaker Commercial frame',
+    src: '/assets/portfolio/batman.png',
+    alt: 'The Batman concept poster',
   },
 ];
 
@@ -470,11 +470,11 @@ export function HeroAboutSection({
                     src={ORBIT_IMAGE_LEFT.thumbnailUrl}
                     alt={ORBIT_IMAGE_LEFT.title}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
                   />
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                   <span className="studio-mono absolute bottom-3 left-3.5 text-[10.5px] font-medium text-white/95">
-                    AURA Packaging
+                    Editorial Poster
                   </span>
                 </button>
               </div>
@@ -574,10 +574,13 @@ export function HeroAboutSection({
                   }
                   className="studio-orbit-media-card studio-hero-glow-card group relative block h-[118px] w-[174px] rounded-[22px]"
                 >
-                  <img
-                    src={ORBIT_VIDEO_RIGHT.thumbnailUrl}
-                    alt={ORBIT_VIDEO_RIGHT.title}
-                    referrerPolicy="no-referrer"
+                  <video
+                    src={`${ORBIT_VIDEO_RIGHT.mediaUrl}#t=0.5`}
+                    muted
+                    playsInline
+                    autoPlay
+                    loop
+                    preload="metadata"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
@@ -585,7 +588,7 @@ export function HeroAboutSection({
                     <Play className="ml-0.5 h-3 w-3 fill-current" />
                   </span>
                   <span className="studio-mono absolute bottom-3 left-3.5 text-[10.5px] font-medium text-white/95">
-                    Kolkata Reel · {ORBIT_VIDEO_RIGHT.duration}
+                    Showreel · {ORBIT_VIDEO_RIGHT.duration}
                   </span>
                 </button>
               </div>
@@ -804,7 +807,7 @@ export function HeroAboutSection({
                 <div className="flex items-center gap-6">
                   <div>
                     <div className="studio-mono text-2xl font-semibold text-[var(--mtrl-sys-color-on-surface)]">
-                      16+
+                      18+
                     </div>
                     <div className="text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
                       Curated Works

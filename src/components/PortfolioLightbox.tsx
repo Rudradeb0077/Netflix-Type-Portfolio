@@ -168,10 +168,11 @@ export function PortfolioLightbox({
             <video
               key={item.id}
               src={item.mediaUrl}
-              poster={item.thumbnailUrl}
+              poster={isNativeVideoUrl(item.thumbnailUrl) ? undefined : item.thumbnailUrl}
               controls
+              autoPlay
               playsInline
-              className="mx-auto max-h-[58vh] w-full object-contain"
+              className="mx-auto max-h-[60vh] w-full object-contain"
             />
           ) : (
             /* Interactive Studio Reel Player (automatically upgrades to native <video> when an MP4 URL is provided) */
@@ -191,7 +192,9 @@ export function PortfolioLightbox({
                   aria-hidden="true"
                 />
                 <div className="studio-mono absolute left-4 top-4 rounded-full bg-black/75 px-3 py-1 text-[11px] text-[#ff4d55] backdrop-blur-md">
-                  {item.aspectRatio === 'portrait' ? '9:16 REEL PREVIEW' : '16:9 FILM PREVIEW'}
+                  {item.aspectRatio === 'portrait' || item.aspectRatio === 'tall'
+                    ? '9:16 REEL PREVIEW'
+                    : '16:9 FILM PREVIEW'}
                 </div>
 
                 {/* Center Play/Pause overlay button */}

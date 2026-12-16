@@ -21,13 +21,19 @@ interface PortfolioSectionProps {
 
 function aspectClass(aspect: PortfolioItem['aspectRatio']): string {
   switch (aspect) {
+    case 'tall':
+      return 'aspect-[9/16]';
     case 'portrait':
-      return 'aspect-[3/4]';
+      return 'aspect-[4/5]';
     case 'square':
       return 'aspect-square';
     case 'landscape':
-      return 'aspect-[16/10]';
+      return 'aspect-[3/2]';
   }
+}
+
+function isNativeVideoUrl(url: string): boolean {
+  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
 }
 
 interface GalleryTileProps {
@@ -38,6 +44,7 @@ interface GalleryTileProps {
 function GalleryTile({ item, onSelect }: GalleryTileProps) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+  const isNativeVideo = isNativeVideoUrl(item.thumbnailUrl);
 
   return (
     <div className="mb-5 break-inside-avoid">
@@ -55,76 +62,100 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
           }
         }}
         media={
-          <div
-            className={`relative w-full overflow-hidden bg-[var(--mtrl-sys-color-surface-container-high)] ${aspectClass(
-              item.aspectRatio
-            )}`}
-          >
-            {/* Expressive M3 LoadingIndicator while artwork loads */}
-            {!loaded && !errored && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--mtrl-sys-color-surface-container-high)]">
-                <LoadingIndicator size={40} contained ariaLabel={`Loading ${item.title}`} />
-              </div>
-            )}
-
-            {!errored ? (
-              <img
-                src={item.thumbnailUrl}
-                alt={`${item.title} — ${item.subCategory}`}
-                crossOrigin="anonymous"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                onLoad={() => setLoaded(true)}
-                onError={() => {
-                  setErrored(true);
-                  setLoaded(true);
-                }}
-                className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.04] ${
-                  loaded ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[var(--mtrl-sys-color-surface-container)] to-[var(--mtrl-sys-color-surface-container-highest)] p-6 text-center">
-                <Film className="h-8 w-8 text-[var(--mtrl-sys-color-primary)]" aria-hidden="true" />
-                <p className="studio-display text-sm font-semibold text-[var(--mtrl-sys-color-on-surface)]">
-                  {item.title}
-                </p>
-              </div>
-            )}
-
-            {/* Video Rim-Light Teal Badge + Mono Duration Chip */}
-            {item.category === 'Videos' && (
-              <>
-                <div className="absolute left-3.5 top-3.5 z-10 flex items-center gap-1.5 rounded-full bg-[var(--mtrl-sys-color-tertiary-container)]/95 px-2.5 py-1 text-[11px] font-semibold text-[var(--mtrl-sys-color-on-tertiary-container)] shadow-sm backdrop-blur-md">
-                  <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                  <span>Reel</span>
+          <div className="flex flex-col">
+            <div
+              className={`relative w-full overflow-hidden bg-black ${aspectClass(item.aspectRatio)}`}
+            >
+              {/* Expressive M3 LoadingIndicator while artwork or video frame loads */}
+              {!loaded && !errored && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--mtrl-sys-color-surface-container-high)]">
+                  <LoadingIndicator size={40} contained ariaLabel={`Loading ${item.title}`} />
                 </div>
+              )}
 
-                {item.duration && (
-                  <div className="studio-mono absolute right-3.5 top-3.5 z-10 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-                    {item.duration}
-                  </div>
-                )}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                >
-                  <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[var(--mtrl-sys-color-tertiary)] text-[var(--mtrl-sys-color-on-tertiary)] shadow-lg">
-                    <Play className="ml-0.5 h-5 w-5 fill-current" />
-                  </div>
+              {!errored ? (
+                isNativeVideo ? (
+                  <video
+                    src={`${item.thumbnailUrl}#t=0.5`}
+                    muted
+                    playsInline
+                    loop
+                    preload="metadata"
+                    onLoadedData={() => setLoaded(true)}
+                    onError={() => {
+                      setErrored(true);
+                      setLoaded(true);
+                    }}
+                    onMouseEnter={(e) => {
+                      void e.currentTarget.play().catch(() => {});
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.pause();
+                    }}
+                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+                      loaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ) : (
+                  <img
+                    src={item.thumbnailUrl}
+                    alt={`${item.title} — ${item.subCategory}`}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    onLoad={() => setLoaded(true)}
+                    onError={() => {
+                      setErrored(true);
+                      setLoaded(true);
+                    }}
+                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.04] ${
+                      loaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                )
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[var(--mtrl-sys-color-surface-container)] to-[var(--mtrl-sys-color-surface-container-highest)] p-6 text-center">
+                  <Film className="h-8 w-8 text-[var(--mtrl-sys-color-primary)]" aria-hidden="true" />
+                  <p className="studio-display text-sm font-semibold text-[var(--mtrl-sys-color-on-surface)]">
+                    {item.title}
+                  </p>
                 </div>
-              </>
-            )}
+              )}
 
-            {/* Measured Dark Gradient Caption Bar */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-4 pt-12 text-white">
-              <div className="flex items-center gap-2 text-[11px] text-white/75">
-                <span className="font-medium text-[#ff4d55]">{item.subCategory}</span>
-                <span aria-hidden="true">·</span>
+              {/* Video Crimson Badge + Mono Duration Chip */}
+              {item.category === 'Videos' && (
+                <>
+                  <div className="pointer-events-none absolute left-3.5 top-3.5 z-10 flex items-center gap-1.5 rounded-full bg-[var(--mtrl-sys-color-primary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--mtrl-sys-color-on-primary)] shadow-md">
+                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                    <span>Reel</span>
+                  </div>
+
+                  {item.duration && (
+                    <div className="studio-mono pointer-events-none absolute right-3.5 top-3.5 z-10 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                      {item.duration}
+                    </div>
+                  )}
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-85 transition-opacity duration-200 group-hover:opacity-100"
+                  >
+                    <div className="flex h-13 w-13 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white shadow-xl backdrop-blur-md transition-transform duration-200 group-hover:scale-110 group-hover:bg-[var(--mtrl-sys-color-primary)]">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Clean Footer Caption Bar Below Artwork so posters & ads stay unobstructed */}
+            <div className="border-t border-[var(--studio-rim-border)] px-4 py-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--mtrl-sys-color-on-surface-variant)]">
+                <span className="font-semibold text-[var(--mtrl-sys-color-primary)]">
+                  {item.subCategory}
+                </span>
                 <span className="studio-mono">{item.year}</span>
               </div>
-              <h3 className="studio-display mt-1 text-base font-semibold leading-snug text-white">
+              <h3 className="studio-display mt-1 text-[15px] font-semibold leading-snug text-[var(--mtrl-sys-color-on-surface)]">
                 {item.title}
               </h3>
             </div>
