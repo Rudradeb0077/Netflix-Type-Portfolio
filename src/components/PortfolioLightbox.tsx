@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import {
   BottomSheet,
@@ -41,6 +41,33 @@ function isNativeVideoUrl(url: string): boolean {
   return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
 }
 
+function isDriveEmbedUrl(url: string): boolean {
+  return /drive\.google\.com\/file\/d\/[^/]+\/preview/i.test(url);
+}
+
+function stopNativeVideo(el: HTMLVideoElement | null, releaseSource = false): void {
+  if (!el) return;
+  try {
+    el.pause();
+    el.currentTime = 0;
+    if (releaseSource) {
+      el.removeAttribute('src');
+      el.load();
+    }
+  } catch {
+    // Ignore media teardown errors if element was already detached
+  }
+}
+
+function stopEmbedFrame(el: HTMLIFrameElement | null): void {
+  if (!el) return;
+  try {
+    el.src = 'about:blank';
+  } catch {
+    // Ignore iframe teardown errors
+  }
+}
+
 export function PortfolioLightbox({
   items,
   currentIndex,
@@ -54,9 +81,20 @@ export function PortfolioLightbox({
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [elapsed, setElapsed] = useState(0);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const item = items[currentIndex] ?? null;
+  const isOpen = open && item !== null;
   const totalSeconds = parseDurationSeconds(item?.duration);
+
+  const handleClose = useCallback(() => {
+    stopNativeVideo(videoRef.current, true);
+    stopEmbedFrame(iframeRef.current);
+    setIsPlaying(false);
+    setElapsed(0);
+    onClose();
+  }, [onClose]);
 
   // Track mobile vs desktop viewport for Dialog vs BottomSheet
   useEffect(() => {
@@ -69,7 +107,7 @@ export function PortfolioLightbox({
 
   // Keyboard navigation (ArrowLeft / ArrowRight / Escape)
   useEffect(() => {
-    if (!open || items.length === 0) return;
+    if (!isOpen || items.length === 0) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
@@ -78,22 +116,43 @@ export function PortfolioLightbox({
         event.preventDefault();
         onNavigateIndex((currentIndex - 1 + items.length) % items.length);
       } else if (event.key === 'Escape') {
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, items.length, currentIndex, onNavigateIndex, onClose]);
+  }, [isOpen, items.length, currentIndex, onNavigateIndex, handleClose]);
 
-  // Reset playback timer on item switch
+  // Reset & guarantee video/embed stops on close, item switch, or unmount
   useEffect(() => {
+    const videoEl = videoRef.current;
+    const frameEl = iframeRef.current;
+    if (!isOpen) {
+      stopNativeVideo(videoEl, true);
+      stopEmbedFrame(frameEl);
+      setIsPlaying(false);
+      setElapsed(0);
+      return;
+    }
+
     setElapsed(0);
     setIsPlaying(true);
-  }, [item?.id, open]);
 
-  // Animated studio preview timecode ticker for video items without native mp4
+    return () => {
+      stopNativeVideo(videoEl, true);
+      stopEmbedFrame(frameEl);
+    };
+  }, [item?.id, isOpen]);
+
+  // Animated studio preview timecode ticker for video items without native mp4 or Drive embed
   useEffect(() => {
-    if (!open || !item || item.category !== 'Videos' || isNativeVideoUrl(item.mediaUrl)) {
+    if (
+      !isOpen ||
+      !item ||
+      item.category !== 'Videos' ||
+      isNativeVideoUrl(item.mediaUrl) ||
+      isDriveEmbedUrl(item.mediaUrl)
+    ) {
       return;
     }
     if (!isPlaying) return;
@@ -101,7 +160,7 @@ export function PortfolioLightbox({
       setElapsed((prev) => (prev + 0.25 >= totalSeconds ? 0 : prev + 0.25));
     }, 250);
     return () => window.clearInterval(timer);
-  }, [open, item, isPlaying, totalSeconds]);
+  }, [isOpen, item, isPlaying, totalSeconds]);
 
   const handlePrev = () => {
     if (items.length <= 1) return;
@@ -113,7 +172,7 @@ export function PortfolioLightbox({
     onNavigateIndex((currentIndex + 1) % items.length);
   };
 
-  const lightboxBody = item ? (
+  const lightboxBody = isOpen ? (
     <div className="space-y-5 rounded-[24px] bg-[var(--mtrl-sys-color-surface-container-low)] p-3 text-[var(--mtrl-sys-color-on-surface)] transition-colors duration-300 sm:p-5">
       {/* Top Meta Bar with Prev/Next */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -166,6 +225,7 @@ export function PortfolioLightbox({
         {item.category === 'Videos' ? (
           isNativeVideoUrl(item.mediaUrl) ? (
             <video
+              ref={videoRef}
               key={item.id}
               src={item.mediaUrl}
               poster={isNativeVideoUrl(item.thumbnailUrl) ? undefined : item.thumbnailUrl}
@@ -173,6 +233,20 @@ export function PortfolioLightbox({
               autoPlay
               playsInline
               className="mx-auto max-h-[60vh] w-full object-contain"
+            />
+          ) : isDriveEmbedUrl(item.mediaUrl) ? (
+            <iframe
+              ref={iframeRef}
+              key={item.id}
+              src={item.mediaUrl}
+              title={item.title}
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              className={
+                item.aspectRatio === 'landscape'
+                  ? 'mx-auto aspect-video max-h-[60vh] w-full border-0'
+                  : 'mx-auto aspect-[9/16] h-[58vh] max-h-[60vh] w-auto max-w-full border-0'
+              }
             />
           ) : (
             /* Interactive Studio Reel Player (automatically upgrades to native <video> when an MP4 URL is provided) */
@@ -299,17 +373,17 @@ export function PortfolioLightbox({
   if (isMobile) {
     return (
       <BottomSheet
-        open={open && item !== null}
-        expanded={open && item !== null}
+        open={isOpen}
+        expanded={isOpen}
         modal
         headline={item?.title ?? 'Project Preview'}
         ariaLabel={item ? `${item.title} preview` : 'Project preview'}
-        onClose={onClose}
+        onClose={handleClose}
       >
         <div className="max-h-[82vh] overflow-y-auto px-3 pb-6 pt-2">
           {lightboxBody}
           <div className="mt-4 flex justify-end">
-            <Button variant="tonal" shape="round" onClick={onClose}>
+            <Button variant="tonal" shape="round" onClick={handleClose}>
               Close
             </Button>
           </div>
@@ -320,14 +394,15 @@ export function PortfolioLightbox({
 
   return (
     <Dialog
-      open={open && item !== null}
+      open={isOpen}
       size="large"
       closeButton
       divider
       headline={item?.title ?? 'Project Preview'}
       subtitle={item ? `${item.category} · ${item.subCategory}` : ''}
       ariaLabel={item ? `${item.title} lightbox viewer` : 'Project lightbox viewer'}
-      onClose={onClose}
+      onClose={handleClose}
+      onCancel={handleClose}
       actions={
         <div className="flex w-full items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -338,7 +413,7 @@ export function PortfolioLightbox({
               Next
             </Button>
           </div>
-          <Button variant="filled" shape="round" size="s" onClick={onClose}>
+          <Button variant="filled" shape="round" size="s" onClick={handleClose}>
             Done
           </Button>
         </div>

@@ -119,10 +119,15 @@ export function StudioShell({
             >
               <button
                 type="button"
+                aria-label={`${PROFILE.wordmark} — Back to top`}
                 onClick={() => onNavigate('about')}
-                className="studio-display whitespace-nowrap text-left text-xl font-semibold tracking-tight text-[var(--mtrl-sys-color-on-surface)] transition-colors hover:text-[var(--mtrl-sys-color-primary)] sm:text-2xl"
+                className="inline-flex shrink-0 items-center bg-transparent p-0 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mtrl-sys-color-primary)]"
               >
-                {PROFILE.wordmark}
+                <img
+                  src="/assets/aistudio/deb_f5f9d1d1.png"
+                  alt={PROFILE.wordmark}
+                  className="h-7 w-auto object-contain sm:h-8"
+                />
               </button>
             </AppBar>
           </div>

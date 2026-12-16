@@ -54,10 +54,14 @@ function GalleryTile({ item, onSelect }: GalleryTileProps) {
         fullWidth
         ariaLabel={`Inspect ${item.title} — ${item.subCategory}`}
         className="studio-gallery-card studio-card-hover group cursor-pointer"
-        onClick={onSelect}
+        onClick={(e) => {
+          e.currentTarget.querySelector('video')?.pause();
+          onSelect();
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
+            e.currentTarget.querySelector('video')?.pause();
             onSelect();
           }
         }}

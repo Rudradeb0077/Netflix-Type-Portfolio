@@ -807,7 +807,7 @@ export function HeroAboutSection({
                 <div className="flex items-center gap-6">
                   <div>
                     <div className="studio-mono text-2xl font-semibold text-[var(--mtrl-sys-color-on-surface)]">
-                      18+
+                      {PORTFOLIO_ITEMS.length}+
                     </div>
                     <div className="text-xs text-[var(--mtrl-sys-color-on-surface-variant)]">
                       Curated Works
